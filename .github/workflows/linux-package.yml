@@ -1,0 +1,48 @@
+name: Assemble no-mesh Linux package
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Upstream no-mesh release tag (blank = latest)'
+        required: false
+        type: string
+      repo:
+        description: 'Release source owner/repo'
+        required: false
+        default: cgz12345/larp-nomesh-patch
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NOMESH_REPO: ${{ inputs.repo || 'cgz12345/larp-nomesh-patch' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify launcher scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash -n linux/common.sh linux/setup.sh linux/run.sh tools/package-linux.sh
+          ./linux/run.sh --help >/dev/null
+          ./linux/setup.sh --help >/dev/null
+      - name: Assemble Linux zip from verified Windows release
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ -n '${{ inputs.tag }}' ]]; then args+=(--tag '${{ inputs.tag }}'); fi
+          bash tools/package-linux.sh "${args[@]}"
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: larp-nomesh-linux
+          path: |
+            dist/*.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
