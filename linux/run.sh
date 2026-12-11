@@ -202,6 +202,9 @@ DSTORAGE_DEFAULT="$(( (CPUS * 2) / 3 ))"
 
 export GAMEID="${GAMEID:-umu-default}"
 export PROTONPATH="$PROTON_DIR"
+# Wine's built-in dxgi cannot satisfy larp's D3D12 interception on the first
+# frame; keep an existing override (e.g. from a Steam/Lutris launch option).
+export WINEDLLOVERRIDES="${WINEDLLOVERRIDES:-dxgi=n,b}"
 # When LARP_PIPELINE_BLOBS=0 (#732 RADV/RDNA2 workaround), avoid forcing
 # vkd3d-proton's pipeline_library_app_cache unless the user set VKD3D_CONFIG.
 _blobs_lower="${LARP_PIPELINE_BLOBS:-1}"
